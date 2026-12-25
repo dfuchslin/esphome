@@ -16,6 +16,8 @@ psram:
 
 logger:
 #  level: VERY_VERBOSE
+  logs:
+    ups_hid: INFO
 
 api:
   encryption:
@@ -41,12 +43,78 @@ ethernet:
   interrupt_pin: GPIO10
   reset_pin: GPIO9
 
+# UPS HID + NUT server components by bullshit: https://github.com/bullshit/esphome-components
+# Pulled from my fork (https://github.com/dfuchslin/esphome-components) so ESP-IDF 6 / newer ESPHome fixes can live there.
+external_components:
+  - source: github://dfuchslin/esphome-components@main
+    components: [ups_hid, nut_server, ups_status_led]
+    refresh: 1d
+
+ups_hid:
+  id: ups_monitor
+  update_interval: 10s
+  protocol: auto
+  fallback_nominal_voltage: 230V
+
+nut_server:
+  ups_hid_id: ups_monitor
+  port: 3493
+#  username: !secret nut_username
+#  password: !secret nut_password
+  ups_name: ups
+
 web_server:
   port: 80
 
 prometheus:
 
 sensor:
+  # UPS sensors, adapted from upstream configs/essential_sensors.yaml
+  - platform: ups_hid
+    ups_hid_id: ups_monitor
+    name: Battery Level
+    type: battery_level
+    unit_of_measurement: "%"
+    device_class: battery
+    state_class: measurement
+    accuracy_decimals: 0
+
+  - platform: ups_hid
+    ups_hid_id: ups_monitor
+    name: Input Voltage
+    type: input_voltage
+    unit_of_measurement: V
+    device_class: voltage
+    state_class: measurement
+    accuracy_decimals: 1
+
+  - platform: ups_hid
+    ups_hid_id: ups_monitor
+    name: Output Voltage
+    type: output_voltage
+    unit_of_measurement: V
+    device_class: voltage
+    state_class: measurement
+    accuracy_decimals: 1
+
+  - platform: ups_hid
+    ups_hid_id: ups_monitor
+    name: Load
+    type: load_percent
+    unit_of_measurement: "%"
+    device_class: power_factor
+    state_class: measurement
+    accuracy_decimals: 0
+
+  - platform: ups_hid
+    ups_hid_id: ups_monitor
+    name: Runtime Remaining
+    type: runtime
+    unit_of_measurement: min
+    device_class: duration
+    state_class: measurement
+    accuracy_decimals: 0
+
   - platform: uptime
     name: Uptime
 
@@ -58,28 +126,67 @@ sensor:
     name: Internal Temperature
 
 text_sensor:
+  - platform: ups_hid
+    ups_hid_id: ups_monitor
+    name: UPS Status
+    type: status
+
+  - platform: ups_hid
+    ups_hid_id: ups_monitor
+    name: UPS Protocol
+    type: protocol
+
+  - platform: ups_hid
+    ups_hid_id: ups_monitor
+    name: UPS Manufacturer
+    type: manufacturer
+
+  - platform: ups_hid
+    ups_hid_id: ups_monitor
+    name: UPS Model
+    type: model
+
   - platform: ethernet_info
     ip_address:
       name: IP Address
 
-packages:
-  status_led: !include common/status_led_package_ethernet.yaml
+binary_sensor:
+  - platform: ups_hid
+    ups_hid_id: ups_monitor
+    name: Battery Charging
+    type: charging
+    device_class: battery_charging
 
-# onboard WS2812 RGB LED, driven by the status LED package
+  - platform: ups_hid
+    ups_hid_id: ups_monitor
+    name: Overload
+    type: overload
+    device_class: problem
+
+# ups_status_led needs a time source (also used for its optional night_mode)
+time:
+  - platform: homeassistant
+    id: ha_time
+
+# onboard WS2812 RGB LED: hardware layer only, colors are set by ups_status_led
 light:
   - platform: esp32_rmt_led_strip
-    id: system_status_led
-    name: Status LED
+    id: ups_status_led_hw
+    name: UPS Status LED Hardware
+    internal: true
+    restore_mode: ALWAYS_OFF
     pin: GPIO21
     num_leds: 1
     chipset: WS2812
-    rgb_order: GRB
-    effects:
-      - pulse:
-          name: Fast Pulse
-          transition_length: 250ms
-          update_interval: 250ms
-      - pulse:
-          name: Slow Pulse
-          transition_length: 1s
-          update_interval: 1s
+    channel_colors: GRB
+
+# solid colors by priority: red critical, orange on battery, yellow charging, green normal,
+# blue UPS offline, purple no data, white error
+ups_status_led:
+  id: ups_led_controller
+  ups_hid_id: ups_monitor
+  light_id: ups_status_led_hw
+  time_id: ha_time
+  brightness: 25%
+  battery_low_threshold: 20
+  battery_warning_threshold: 50
