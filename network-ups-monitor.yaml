@@ -15,9 +15,9 @@ psram:
   speed: 80MHz
 
 logger:
-#  level: VERY_VERBOSE
-  logs:
-    ups_hid: INFO
+  level: INFO
+#  logs:
+#    ups_hid: INFO
 
 api:
   encryption:
@@ -46,7 +46,7 @@ ethernet:
 # UPS HID + NUT server components by bullshit: https://github.com/bullshit/esphome-components
 # Pulled from my fork (https://github.com/dfuchslin/esphome-components) so ESP-IDF 6 / newer ESPHome fixes can live there.
 external_components:
-  - source: github://dfuchslin/esphome-components@main
+  - source: github://dfuchslin/esphome-components@623e9bb8803dd95f4e070b81f2a4b7c24b60d8bf
     components: [ups_hid, nut_server, ups_status_led]
     refresh: 1d
 
