@@ -1,25 +1,26 @@
 # inspo: https://community.home-assistant.io/t/sprinkler-automation-with-esphome-a-complete-project/565077
 
-# relay 0 (main)  D7
-# relay 1         D6      (greenhouse/gravel garden)
-# relay 2         D5      (greenhouse/gravel garden)
-# relay 3         GPIO9   (hedge/rose garden)
-# relay 4         GPIO10  (hedge/rose garden)
-# relay 5         D2
-# relay 6         D1      (front altan)
-# relay 7         D0
+#                   nodemcu tinypico  zone
+# relay 0   orange  D7      GPIO23    main
+# relay 1   yellow  D6      GPIO19    greenhouse/gravel garden
+# relay 2   green   D5      GPIO18    greenhouse/gravel garden
+# relay 3   blue    GPIO9   GPIO4     hedge/rose garden
+# relay 4   purple  GPIO10  GPIO22    hedge/rose garden
+# relay 5   gray    D2      GPIO21
+# relay 6   white   D1      GPIO32    front altan
+# relay 7   brown   D0      GPIO33
 
 substitutions:
   zone_master_name: "Main"
-  zone_master_gpio: "D7"
+  zone_master_gpio: "GPIO23"
   zone_1_name: "Hedge"
-  zone_1_gpio: "GPIO9"
+  zone_1_gpio: "GPIO4"
   zone_1_duration: "90"
   zone_2_name: "Gazebo"
-  zone_2_gpio: "D5"
+  zone_2_gpio: "GPIO18"
   zone_2_duration: "30"
   zone_3_name: "Gravel Garden"
-  zone_3_gpio: "D6"
+  zone_3_gpio: "GPIO19"
   zone_3_duration: "30"
 
 esphome:
@@ -35,11 +36,12 @@ esphome:
           id: sprinkler_controller_id
           multiplier: 60
 
-esp8266:
-  board: nodemcuv2
+esp32:
+  # ESP32-PICO-D4
+  board: tinypico
+  flash_size: 4MB
   framework:
-    version: recommended
-  early_pin_init: false
+    type: esp-idf
 
 logger:
 #  level: VERY_VERBOSE
@@ -191,11 +193,12 @@ text_sensor:
       seconds = seconds % 3600;
       int minutes = seconds /  60;
       seconds = seconds % 60;
-        return {
-          ((days ? String(days) + "d " : "") + 
-          (hours ? String(hours) + "h " : "") +
-          (minutes ? String(minutes) + "m " : "") +
-          (String(seconds) + "s")).c_str()};
+      std::string out;
+      if (days) out += std::to_string(days) + "d ";
+      if (hours) out += std::to_string(hours) + "h ";
+      if (minutes) out += std::to_string(minutes) + "m ";
+      out += std::to_string(seconds) + "s";
+      return out;
 
 
   - platform: template
