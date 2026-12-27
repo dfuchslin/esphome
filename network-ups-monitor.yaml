@@ -126,6 +126,9 @@ sensor:
     name: Internal Temperature
 
 text_sensor:
+  - platform: version
+    name: ESPHome Version
+
   - platform: ups_hid
     ups_hid_id: ups_monitor
     name: UPS Status
@@ -149,6 +152,10 @@ text_sensor:
   - platform: ethernet_info
     ip_address:
       name: IP Address
+
+button:
+  - platform: restart
+    name: Restart
 
 binary_sensor:
   - platform: ups_hid

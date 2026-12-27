@@ -79,9 +79,6 @@ sensor:
     name: Internal Temperature
 
 switch:
-  - platform: restart
-    name: "Restart"
-
   - platform: gpio
     id: switch_valve_main
     name: "$zone_master_name valve"
@@ -183,6 +180,9 @@ number:
           run_duration: !lambda 'return x;'
 
 text_sensor:
+  - platform: version
+    name: ESPHome Version
+
   - platform: wifi_info
     ip_address:
       name: IP Address
@@ -223,3 +223,7 @@ text_sensor:
     name: Status
     update_interval: never
     icon: "mdi:information-variant"
+
+button:
+  - platform: restart
+    name: Restart

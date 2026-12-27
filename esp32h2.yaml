@@ -44,6 +44,9 @@ sensor:
     name: Internal Temperature
 
 text_sensor:
+  - platform: version
+    name: ESPHome Version
+
   - platform: openthread_info
     ip_address:
       name: "Thread IP Address"
@@ -65,6 +68,10 @@ text_sensor:
       name: "Thread PAN ID"
     ext_pan_id:
       name: "Thread Extended PAN ID"
+
+button:
+  - platform: restart
+    name: Restart
 
 status_led:
   pin:

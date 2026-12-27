@@ -189,9 +189,16 @@ sensor:
     update_interval: 2s
 
 text_sensor:
+  - platform: version
+    name: ESPHome Version
+
   - platform: wifi_info
     ip_address:
       name: IP Address
+
+button:
+  - platform: restart
+    name: Restart
 
 status_led:
   pin:

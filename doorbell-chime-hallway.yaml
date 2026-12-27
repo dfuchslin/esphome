@@ -68,6 +68,9 @@ sensor:
 # cool idea for the rgb led: https://github.com/esphome/esphome/pull/5814:
 
 text_sensor:
+  - platform: version
+    name: ESPHome Version
+
   - platform: wifi_info
     ip_address:
       name: IP Address
@@ -116,6 +119,9 @@ media_player:
         file: assets/sbb-1chan-44100.flac
 
 button:
+  - platform: restart
+    name: Restart
+
   - platform: template
     id: doorbell_button
     name: Doorbell

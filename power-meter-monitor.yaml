@@ -117,9 +117,16 @@ sensor:
     name: Uptime
 
 text_sensor:
+  - platform: version
+    name: ESPHome Version
+
   - platform: ethernet_info
     ip_address:
       name: IP Address
+
+button:
+  - platform: restart
+    name: Restart
 
 # sensor pinout:
 # white 3v3
