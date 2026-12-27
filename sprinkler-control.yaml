@@ -75,6 +75,9 @@ sensor:
     name: WiFi Signal
     update_interval: 60s
 
+  - platform: internal_temperature
+    name: Internal Temperature
+
 switch:
   - platform: restart
     name: "Restart"
@@ -180,6 +183,10 @@ number:
           run_duration: !lambda 'return x;'
 
 text_sensor:
+  - platform: wifi_info
+    ip_address:
+      name: IP Address
+
   - platform: template
     id: time_remaining
     name: Time Remaining

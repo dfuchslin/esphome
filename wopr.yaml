@@ -45,6 +45,14 @@ sensor:
     name: WiFi Signal
     update_interval: 60s
 
+  - platform: internal_temperature
+    name: Internal Temperature
+
+text_sensor:
+  - platform: wifi_info
+    ip_address:
+      name: IP Address
+
 status_led:
   pin:
     number: GPIO21  # LED_BUILTIN

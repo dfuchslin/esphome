@@ -110,6 +110,17 @@ sensor:
     state_class: total_increasing
     accuracy_decimals: 3
 
+  - platform: internal_temperature
+    name: Internal Temperature
+
+  - platform: uptime
+    name: Uptime
+
+text_sensor:
+  - platform: ethernet_info
+    ip_address:
+      name: IP Address
+
 # sensor pinout:
 # white 3v3
 # gray  signal  GPIO19

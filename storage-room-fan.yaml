@@ -152,6 +152,9 @@ sensor:
     name: WiFi Signal
     update_interval: 60s
 
+  - platform: internal_temperature
+    name: Internal Temperature
+
   - platform: scd4x
     i2c_id: i2c_bus
     co2:
@@ -184,6 +187,11 @@ sensor:
     filters:
       - multiply: 0.5
     update_interval: 2s
+
+text_sensor:
+  - platform: wifi_info
+    ip_address:
+      name: IP Address
 
 status_led:
   pin:

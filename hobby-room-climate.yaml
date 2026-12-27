@@ -49,6 +49,9 @@ sensor:
     name: WiFi Signal
     update_interval: 60s
 
+  - platform: internal_temperature
+    name: Internal Temperature
+
   - platform: scd4x
     co2:
       name: "Hobby Room CO2"
@@ -61,6 +64,11 @@ sensor:
     humidity:
       name: "Hobby Room Humidity"
     update_interval: 5s
+
+text_sensor:
+  - platform: wifi_info
+    ip_address:
+      name: IP Address
 
 status_led:
   pin:

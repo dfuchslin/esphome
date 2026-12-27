@@ -60,9 +60,17 @@ sensor:
     name: WiFi Signal
     update_interval: 60s
 
+  - platform: internal_temperature
+    name: Internal Temperature
+
 #status_led:
 # https://help.unexpectedmaker.com/index.php/knowledge-base/esphome-with-tinypico-apa-rgb-led/
 # cool idea for the rgb led: https://github.com/esphome/esphome/pull/5814:
+
+text_sensor:
+  - platform: wifi_info
+    ip_address:
+      name: IP Address
 
 i2s_audio:
   i2s_lrclk_pin: GPIO4

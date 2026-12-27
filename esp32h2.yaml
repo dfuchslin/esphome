@@ -40,6 +40,9 @@ sensor:
 #    name: WiFi Signal
 #    update_interval: 60s
 
+  - platform: internal_temperature
+    name: Internal Temperature
+
 text_sensor:
   - platform: openthread_info
     ip_address:
