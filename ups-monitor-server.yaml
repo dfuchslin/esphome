@@ -1,21 +1,29 @@
 esphome:
-  name: network-ups-monitor
-  friendly_name: network-ups-monitor
+  name: ups-monitor-server
+  friendly_name: ups-monitor-server
 
-# Waveshare ESP32-S3-POE-ETH (ESP32-S3R8: 16MB flash, 8MB octal PSRAM, W5500 ethernet)
-# https://www.waveshare.com/wiki/ESP32-S3-ETH
+# Waveshare ESP32-P4-WIFI6-POE-ETH (ESP32-P4NRW32 v1.3: 32MB flash, 32MB hex PSRAM, IP101GRI RMII ethernet)
+# https://www.waveshare.com/wiki/ESP32-P4-WIFI6-POE-ETH
+# Only ethernet and the USB 2.0 HS OTG Type-A port (to the UPS) are used; the ESP32-C6 radio is ignored.
+# The Type-C port is a UART bridge for flashing and logs.
 esp32:
-  variant: esp32s3
-  flash_size: 16MB
+  board: esp32-p4-evboard
+  variant: esp32p4
+  engineering_sample: true  # chip rev v1.3 (pre-rev3 silicon)
+  flash_size: 32MB
+  cpu_frequency: 360MHZ
   framework:
     type: esp-idf
+    advanced:
+      enable_idf_experimental_features: yes  # required for OTA with 32MB flash
 
 psram:
-  mode: octal
-  speed: 80MHz
+  mode: hex
+  speed: 200MHz
 
 logger:
   level: INFO
+  hardware_uart: UART0  # Type-C UART bridge (P4 defaults to USB_SERIAL_JTAG)
 #  logs:
 #    ups_hid: INFO
 
@@ -27,27 +35,22 @@ ota:
   - platform: esphome
     encryption:
 
-#wifi:
-#  ssid: !secret wifi_ssid
-#  password: !secret wifi_password
-#  power_save_mode: none
-#  # esp32 needs the output_power setting, see https://github.com/espressif/arduino-esp32/issues/2144#issuecomment-2028949116
-#  output_power: 8.5dB
-
+# internal EMAC + IP101GRI PHY; RMII data pins are the fixed P4 defaults (28/29/30/34/35/49)
 ethernet:
-  type: W5500
-  clk_pin: GPIO13
-  mosi_pin: GPIO11
-  miso_pin: GPIO12
-  cs_pin: GPIO14
-  interrupt_pin: GPIO10
-  reset_pin: GPIO9
+  type: IP101
+  mdc_pin: GPIO31
+  mdio_pin: GPIO52
+  power_pin: GPIO51  # PHY reset line
+  phy_addr: 1
+  clk:
+    mode: CLK_EXT_IN  # 50MHz REF_CLK from the PHY
+    pin: GPIO50
 
 # UPS HID + NUT server components by bullshit: https://github.com/bullshit/esphome-components
 # Pulled from my fork (https://github.com/dfuchslin/esphome-components) so ESP-IDF 6 / newer ESPHome fixes can live there.
 external_components:
-  - source: github://dfuchslin/esphome-components@623e9bb8803dd95f4e070b81f2a4b7c24b60d8bf
-    components: [ups_hid, nut_server, ups_status_led]
+  - source: github://dfuchslin/esphome-components@64ace44e3098221591aca2dc8323cbf88cb87056
+    components: [ups_hid, nut_server]  # add ups_status_led back if an external LED is wired up (see bottom)
     refresh: 1d
 
 ups_hid:
@@ -118,10 +121,6 @@ sensor:
   - platform: uptime
     name: Uptime
 
-#  - platform: wifi_signal
-#    name: WiFi Signal
-#    update_interval: 60s
-
   - platform: internal_temperature
     name: Internal Temperature
 
@@ -170,30 +169,32 @@ binary_sensor:
     type: overload
     device_class: problem
 
+# This board has no RGB LED (power LED only). To use ups_status_led, wire an external WS2812
+# to a free GPIO, set its pin below, uncomment these blocks and add ups_status_led to external_components.
 # ups_status_led needs a time source (also used for its optional night_mode)
-time:
-  - platform: homeassistant
-    id: ha_time
+#time:
+#  - platform: homeassistant
+#    id: ha_time
 
-# onboard WS2812 RGB LED: hardware layer only, colors are set by ups_status_led
-light:
-  - platform: esp32_rmt_led_strip
-    id: ups_status_led_hw
-    name: UPS Status LED Hardware
-    internal: true
-    restore_mode: ALWAYS_OFF
-    pin: GPIO21
-    num_leds: 1
-    chipset: WS2812
-    channel_colors: GRB
+# external WS2812 RGB LED: hardware layer only, colors are set by ups_status_led
+#light:
+#  - platform: esp32_rmt_led_strip
+#    id: ups_status_led_hw
+#    name: UPS Status LED Hardware
+#    internal: true
+#    restore_mode: ALWAYS_OFF
+#    pin: GPIOxx  # pick a free GPIO
+#    num_leds: 1
+#    chipset: WS2812
+#    channel_colors: GRB
 
 # solid colors by priority: red critical, orange on battery, yellow charging, green normal,
 # blue UPS offline, purple no data, white error
-ups_status_led:
-  id: ups_led_controller
-  ups_hid_id: ups_monitor
-  light_id: ups_status_led_hw
-  time_id: ha_time
-  brightness: 25%
-  battery_low_threshold: 20
-  battery_warning_threshold: 50
+#ups_status_led:
+#  id: ups_led_controller
+#  ups_hid_id: ups_monitor
+#  light_id: ups_status_led_hw
+#  time_id: ha_time
+#  brightness: 25%
+#  battery_low_threshold: 20
+#  battery_warning_threshold: 50
