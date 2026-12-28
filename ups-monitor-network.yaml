@@ -9,6 +9,9 @@ esp32:
   flash_size: 16MB
   framework:
     type: esp-idf
+    sdkconfig_options:
+      # lwIP default DHCP hostname ("espressif") is used before ESPHome sets the real one on ethernet
+      CONFIG_LWIP_LOCAL_HOSTNAME: '"ups-monitor-network"'
 
 psram:
   mode: octal

@@ -23,6 +23,9 @@ esp32:
   cpu_frequency: 360MHZ
   framework:
     type: esp-idf
+    sdkconfig_options:
+      # lwIP default DHCP hostname ("espressif") is used before ESPHome sets the real one on ethernet
+      CONFIG_LWIP_LOCAL_HOSTNAME: '"power-meter-monitor"'
     advanced:
       enable_idf_experimental_features: yes
 
