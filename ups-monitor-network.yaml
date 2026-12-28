@@ -46,7 +46,7 @@ ethernet:
 # UPS HID + NUT server components by bullshit: https://github.com/bullshit/esphome-components
 # Pulled from my fork (https://github.com/dfuchslin/esphome-components) so ESP-IDF 6 / newer ESPHome fixes can live there.
 external_components:
-  - source: github://dfuchslin/esphome-components@64ace44e3098221591aca2dc8323cbf88cb87056
+  - source: github://dfuchslin/esphome-components@de59372c2f909842de909f251a6e08ced9e85042
     components: [ups_hid, nut_server, ups_status_led]
     refresh: 1d
 
